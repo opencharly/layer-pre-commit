@@ -2,20 +2,16 @@ pre-commit:
     candy:
         description: |
             A pre-commit git-hooks toolchain — the pre-commit orchestrator plus the taplo TOML and markdownlint Markdown linters its hooks invoke.
-            Installs the pre-commit framework via pixi (conda-forge), the taplo TOML
-            linter/formatter via cargo, and the markdownlint-cli Markdown linter via npm.
+            Installs the pre-commit framework and the taplo TOML linter/formatter via pixi
+            (conda-forge), and the markdownlint-cli Markdown linter via npm.
             Each tool lands as a real executable at a known path with a working --version,
             so the hook toolchain is directly verifiable.
         require:
             - '@github.com/opencharly/layer-nodejs:v2026.314.0707'
-            - '@github.com/opencharly/layer-rust:v2026.314.0709' # cargo install taplo-cli below requires cargo on PATH.
             # (nodejs is retained for completeness; pre-commit itself needs node for some hooks.)
         package:
             - pre-commit
         plan:
-            - run: command=cargo install taplo-cli --locked
-              run_as: "${USER}"
-              command: cargo install taplo-cli --locked
             - check: the pre-commit orchestrator is installed in the pixi environment
               file:
                 file: ${HOME}/.pixi/envs/default/bin/pre-commit
@@ -23,13 +19,13 @@ pre-commit:
             - check: pre-commit reports its version and exits cleanly
               exit_status: 0
               command: ${HOME}/.pixi/envs/default/bin/pre-commit --version
-            - check: the taplo TOML linter/formatter binary is installed from cargo
+            - check: the taplo TOML linter/formatter is installed in the pixi environment
               file:
-                file: ${HOME}/.cargo/bin/taplo
+                file: ${HOME}/.pixi/envs/default/bin/taplo
                 exists: true
             - check: taplo reports its version and exits cleanly
               exit_status: 0
-              command: ${HOME}/.cargo/bin/taplo --version
+              command: ${HOME}/.pixi/envs/default/bin/taplo --version
             - check: the markdownlint Markdown linter lands on the npm-global PATH
               file:
                 file: ${HOME}/.npm-global/bin/markdownlint
@@ -44,5 +40,37 @@ pre-commit-skill:
         family: coder
         owner: pre-commit
         description: |-
-            Pre-commit git hooks framework via pixi, plus markdownlint-cli via npm.
+            Pre-commit git hooks framework and the taplo TOML linter via pixi, plus markdownlint-cli via npm.
             Use when working with git hooks, linting, or code quality tooling.
+
+# The disposable gate for this candy: an Arch image composing it, so every tool the candy
+# installs is asserted on a real build and a running pod. It builds on distro-arch's `arch`
+# box, which carries the Arch base, the distro chain the package resolver walks, and the
+# `arch-builder` the candy's pixi and npm installs run in.
+import:
+    - arch: '@github.com/opencharly/distro-arch:v2026.336.2208'
+
+pre-commit-test:
+    candy:
+        description: |
+            Arch Linux image composing the local pre-commit candy, so the pixi environment
+            (pre-commit and taplo) and the npm-global markdownlint are asserted on a real build.
+            `check-pre-commit-pod` drives it as a disposable target.
+        base: arch.arch
+        builder:
+            npm: arch.arch-builder
+            pixi: arch.arch-builder
+        candy:
+            - pre-commit
+        # The box COMPOSES the candy's plan instead of copying its checks: one predicate.
+        plan:
+            - include: candy:pre-commit
+
+check-pre-commit-pod:
+    pod:
+        image: pre-commit-test
+        disposable: true
+        lifecycle: dev
+        description: |
+            The disposable target for the pre-commit candy: a pod built from the Arch test image,
+            running the candy's checks against the build and the live pod.
