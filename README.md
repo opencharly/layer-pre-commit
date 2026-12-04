@@ -53,7 +53,7 @@ version with a clean exit — the hook toolchain is directly verifiable.
 - `pixi.toml` / `pixi.lock` — the conda-forge environment providing
   `pre-commit` and `taplo`.
 - `package.json` — pins `markdownlint-cli` for the global npm install.
-- `.github/workflows/tag-on-merge.yml` — CalVer tag + `CHANGELOG/` on merge.
+- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
 - `README.md` — this user overview.
 
 ## Related
