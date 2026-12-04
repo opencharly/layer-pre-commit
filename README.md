@@ -9,7 +9,7 @@ known path:
 | Tool | What | Installed via | Path |
 |---|---|---|---|
 | `pre-commit` | the git-hooks orchestrator | pixi (conda-forge) | `~/.pixi/envs/default/bin/pre-commit` |
-| `taplo` | TOML linter / formatter | cargo | `~/.cargo/bin/taplo` |
+| `taplo` | TOML linter / formatter | pixi (conda-forge) | `~/.pixi/envs/default/bin/taplo` |
 | `markdownlint` | Markdown linter | npm | `~/.npm-global/bin/markdownlint` |
 
 ## What it provides
@@ -17,7 +17,7 @@ known path:
 | Property | Value |
 |---|---|
 | Layer / candy | `pre-commit` |
-| Requires | [`layer-nodejs`](https://github.com/opencharly/layer-nodejs), [`layer-rust`](https://github.com/opencharly/layer-rust) |
+| Requires | [`layer-nodejs`](https://github.com/opencharly/layer-nodejs) |
 | Install files | `charly.yml`, `pixi.toml`, `package.json` |
 | Service / port | none |
 
@@ -47,10 +47,11 @@ version with a clean exit — the hook toolchain is directly verifiable.
 ## Layout
 
 - `charly.yml` — the `pre-commit:` candy entity (the `require:` list, the
-  `package:` entry, the `cargo install taplo-cli` step, and the `check:`
-  assertions) and the embedded `pre-commit-skill:` skill entity.
+  `package:` entry and the `check:` assertions), the embedded `pre-commit-skill:`
+  skill entity, and the `pre-commit-test` box with its disposable bed
+  `check-pre-commit-pod`.
 - `pixi.toml` / `pixi.lock` — the conda-forge environment providing
-  `pre-commit`.
+  `pre-commit` and `taplo`.
 - `package.json` — pins `markdownlint-cli` for the global npm install.
 - `.github/workflows/tag-on-merge.yml` — CalVer tag + `CHANGELOG/` on merge.
 - `README.md` — this user overview.
@@ -58,7 +59,6 @@ version with a clean exit — the hook toolchain is directly verifiable.
 ## Related
 
 - Owning skill: `/charly-coder:pre-commit`
-- Dependencies: `/charly-coder:nodejs`, `/charly-coder:rust`,
-  `/charly-languages:pixi`
+- Dependencies: `/charly-coder:nodejs`, `/charly-languages:pixi`
 - [`opencharly/charly`](https://github.com/opencharly/charly) — the charly CLI and image builder
 - [`opencharly/opencharly`](https://github.com/opencharly/opencharly) — the umbrella

@@ -3,7 +3,7 @@
 Standalone candy repo for the `pre-commit` layer — the pre-commit git-hooks
 toolchain plus the taplo (TOML) and markdownlint (Markdown) linters its hooks
 invoke. The candy lives in `charly.yml` at the repo root: the `require:` list,
-the `cargo install taplo-cli` step, the `check:` assertions, and the embedded
+the `package:` entry, the `check:` assertions, and the embedded
 `skill:` entity projected into the marketplace corpus as `/charly-coder:pre-commit`.
 
 Canonical files:
@@ -11,7 +11,7 @@ Canonical files:
 - `charly.yml` — the `pre-commit:` candy entity and the `pre-commit-skill:`
   skill entity.
 - `pixi.toml` / `pixi.lock` — the conda-forge environment providing
-  `pre-commit`.
+  `pre-commit` and `taplo`.
 - `package.json` — pins `markdownlint-cli` for the global npm install.
 - `.github/workflows/tag-on-merge.yml` — CalVer tag + `CHANGELOG/` on merge.
 - `README.md` — user overview only; never agent guidance.
@@ -19,7 +19,7 @@ Canonical files:
 ## Load these skills first (R0)
 
 - `/charly-coder:pre-commit` — the owning skill. The three tools, their install
-  paths, and the pixi/rust/nodejs dependencies. Load before editing or
+  paths, and the pixi/nodejs dependencies. Load before editing or
   troubleshooting the candy.
 - `/charly-image:layer` — the candy authoring reference (`charly.yml` schema,
   `plan:` step verbs incl. `check:`, package sections, service declarations).
@@ -34,7 +34,8 @@ Canonical files:
   validates.
 - The candy's `plan:` `check:` steps are the functional evidence: each of
   `pre-commit`, `taplo`, and `markdownlint` exists at its fixed path and reports
-  a version with a clean exit.
+  a version with a clean exit. `charly check run check-pre-commit-pod` runs them
+  on the disposable Arch image `pre-commit-test`.
 - Regenerate `pixi.lock` whenever `pixi.toml` changes — the build installs with
   `pixi install --frozen` and fails loudly on a stale lock.
 
