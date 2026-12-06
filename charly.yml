@@ -57,6 +57,11 @@ pre-commit-test:
             (pre-commit and taplo) and the npm-global markdownlint are asserted on a real build.
             `check-pre-commit-pod` drives it as a disposable target.
         base: arch.arch
+        # The image's package format, declared here rather than inherited: the imported
+        # distro-arch pin predates the base box's `build:`, and the schema requires the
+        # field on the image or its base.
+        build:
+            - pac
         builder:
             npm: arch.arch-builder
             pixi: arch.arch-builder
